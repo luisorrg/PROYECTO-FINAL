@@ -7,4 +7,4 @@ numpy==2.5.4
 scipy==1.18.1
 altair==6.3.0
 httpx[socks]==0.28.1
-reportlab==5.0.1
+reportlab==4.4.9
