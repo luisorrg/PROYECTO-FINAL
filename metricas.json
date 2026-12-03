@@ -1,0 +1,35 @@
+{
+  "accuracy": 0.9584352078239609,
+  "accuracy_balanceada": 0.9615384615384616,
+  "f1_macro": 0.8983995388199496,
+  "accuracy_mayoritaria": 0.7628361858190709,
+  "accuracy_persistencia": 0.9657701711491442,
+  "catalogo": 453,
+  "entrenamiento": 900,
+  "cortes": {
+    "1990": 229,
+    "2000": 308,
+    "2010": 363
+  },
+  "prueba": 409,
+  "aciertos": 392,
+  "transiciones": 14,
+  "transiciones_acertadas": 13,
+  "matriz": [
+    [
+      302,
+      10,
+      0
+    ],
+    [
+      1,
+      77,
+      6
+    ],
+    [
+      0,
+      0,
+      13
+    ]
+  ]
+}
