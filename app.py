@@ -18,7 +18,7 @@ NO_CHAT = ("whisper", "tts", "guard", "embed", "orpheus", "playai", "moderation"
 PROMPT = """
 Eres analista de planeación urbana en México. Propón acciones preliminares
 sobre el área solicitada a partir de una clasificación histórica de 2020.
-Escribe en español, en 180 a 230 palabras y sin tablas ni introducción.
+Escribe en español, en 300 a 500 palabras y sin tablas ni introducción.
 Usa exactamente estos tres encabezados Markdown de nivel 3:
 ### Prioridad inmediata
 ### Acción a mediano plazo
