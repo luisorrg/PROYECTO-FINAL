@@ -64,12 +64,3 @@ La aplicación lee `st.secrets["GROQ_API_KEY"]`, lista modelos activos y elige u
 5. Entrega las URL del repositorio y de la app, registra la evidencia del accuracy y usa `GUION_4_MINUTOS.md` para la demo.
 
 [Despliegue en Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Gestión de secretos](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
-
-
-## Funciones integradas: reporte PDF y Acerca de
-
-- En la vista **Análisis por ciudad** aparece el botón **Descargar reporte completo en PDF**. El documento reúne la consulta actual, datos históricos, clasificación y probabilidad (cuando hay datos suficientes), gráficas, métricas, distribución del catálogo, matriz de confusión y la propuesta de Groq si ya fue generada.
-- En la barra lateral aparece el botón **Acerca de**, con la portada académica, objetivo, explicación de Machine Learning / Random Forest, IA generativa mediante Groq, fuentes y tecnologías.
-- Se agregó `reportlab` a `requirements.txt` para generar el PDF.
-
-Para ejecutar localmente, instala las dependencias con `pip install -r requirements.txt` y después ejecuta `streamlit run app.py`. En Streamlit Cloud, confirma que el nuevo `requirements.txt` esté incluido en el repositorio y conserva el secreto `GROQ_API_KEY` en Settings > Secrets para habilitar las propuestas generativas.
