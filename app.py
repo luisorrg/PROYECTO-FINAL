@@ -7,6 +7,7 @@ import streamlit as st
 from groq import APIError, APIStatusError, Groq
 
 from datos import ANIOS, CARPETA, CLASES, FUENTE, FUENTE_HISTORICA, VARIABLES, clase_poblacion, leer_datos
+from reporte import generar_pdf
 
 COLORES = ["#44A192", "#156B69", "#224947"]
 PRIORIDAD_MODELOS = {
@@ -85,7 +86,7 @@ def mostrar_recomendaciones(ciudad, lecturas, clase, probabilidad):
     enfoque = st.selectbox("Área de intervención", [
         "Agua y saneamiento", "Movilidad y accesibilidad", "Salud y atención comunitaria",
         "Equipamiento y espacios públicos",
-    ])
+    ], key="enfoque")
     seleccion = (ciudad, *lecturas, clase, enfoque)
     if st.button("Generar propuestas con Groq", type="primary"):
         st.session_state.pop("propuesta", None)
@@ -126,6 +127,8 @@ def mostrar_recomendaciones(ciudad, lecturas, clase, probabilidad):
     if propuesta and propuesta[0] == seleccion:
         st.markdown(propuesta[1])
         st.caption(f"Propuesta generada por {propuesta[2]}. Requiere validación local.")
+        return enfoque, (propuesta[1], propuesta[2])
+    return enfoque, None
 
 
 def grafica_historica(lecturas, observada):
@@ -200,6 +203,76 @@ def mostrar_validacion(resumen, catalogo):
         "del catálogo con dato para 2010. Algunas ciudades aparecen en distintos censos."
     )
 
+PORTADA_CSS = """
+<div style="background:linear-gradient(135deg,#224947 0%,#156B69 60%,#44A192 100%);
+ color:#fff;border-radius:14px;padding:28px 30px;line-height:1.5;">
+ <div style="font-size:.8rem;letter-spacing:.18em;opacity:.85;">UNIVERSIDAD AUTÓNOMA DE OCCIDENTE</div>
+ <div style="font-size:.95rem;opacity:.9;margin-bottom:18px;">UNIDAD REGIONAL LOS MOCHIS</div>
+ <div style="font-size:1.55rem;font-weight:700;margin-bottom:2px;">Población urbana en México</div>
+ <div style="opacity:.9;margin-bottom:20px;">Sistema Urbano Nacional 2020 · Machine learning e IA generativa</div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 28px;">
+  <div><div style="font-size:.72rem;letter-spacing:.14em;opacity:.75;">CREADORES</div>
+   <div style="font-weight:600;">DAYAN GAITAN CHAVEZ<br><span style="font-weight:400;opacity:.85;">MAT. 23020174</span></div>
+   <div style="font-weight:600;margin-top:6px;">LUIS ALAN VALENZUELA GARCIA<br><span style="font-weight:400;opacity:.85;">MAT. 23020173</span></div></div>
+  <div><div style="font-size:.72rem;letter-spacing:.14em;opacity:.75;">CARRERA</div>
+   <div style="font-weight:600;">INGENIERÍA DE SOFTWARE</div>
+   <div style="font-size:.72rem;letter-spacing:.14em;opacity:.75;margin-top:10px;">SEMESTRE</div>
+   <div style="font-weight:600;">7MO ISOF02</div></div>
+  <div><div style="font-size:.72rem;letter-spacing:.14em;opacity:.75;">MATERIA</div>
+   <div style="font-weight:600;">CÓMPUTO EN LA NUBE</div>
+   <div style="font-size:.72rem;letter-spacing:.14em;opacity:.75;margin-top:10px;">CATEDRÁTICO RESPONSABLE</div>
+   <div style="font-weight:600;">AIBLIS SUSEJ HERRERA PALAFOX</div></div>
+ </div>
+</div>
+"""
+
+
+@st.dialog("Acerca de", width="large")
+def acerca_de(resumen):
+    st.markdown(PORTADA_CSS, unsafe_allow_html=True)
+    st.markdown("#### Objetivo de la página")
+    st.markdown(
+        "Estimar el **rango poblacional de una ciudad mexicana en 2020** a partir de su historia censal "
+        "(1980, 1990, 2000 y 2010) y apoyar un **diagnóstico inicial de servicios urbanos** "
+        "(agua, movilidad, salud y espacios públicos). Reúne datos oficiales, un modelo predictivo, "
+        "propuestas redactadas con IA y un reporte descargable para análisis y presentación."
+    )
+    st.markdown("#### Machine learning")
+    st.markdown(
+        "Un clasificador **Random Forest** (scikit-learn, 300 árboles) aprende de "
+        f"{resumen['entrenamiento']} observaciones ciudad-año de los censos 1990, 2000 y 2010. "
+        "Recibe la población de 40, 30, 20 y 10 años antes y devuelve uno de tres rangos: menos de 100 mil, "
+        "de 100 mil a 999 999 o 1 millón o más, junto con su probabilidad. "
+        f"En la prueba temporal de 2020 acertó {resumen['aciertos']} de {resumen['prueba']} ciudades "
+        f"({resumen['accuracy']:.1%}) y detectó {resumen['transiciones_acertadas']} de "
+        f"{resumen['transiciones']} cambios de rango."
+    )
+    st.markdown("#### IA generativa")
+    st.markdown(
+        "Con un clic, la página envía a un modelo de lenguaje de **Groq** la ciudad, su historia poblacional, "
+        "el rango estimado y el área elegida. El modelo redacta una propuesta con prioridad inmediata, "
+        "acción a mediano plazo y seguimiento. Es un texto de apoyo: **no sustituye datos locales ni "
+        "la validación de las autoridades**."
+    )
+    st.markdown("#### Datos y cómputo en la nube")
+    st.markdown(
+        f"Los datos provienen del [catálogo del Sistema Urbano Nacional de CONAPO]({FUENTE}) "
+        f"y del [registro histórico]({FUENTE_HISTORICA}) (453 ciudades). La aplicación está hecha con "
+        "Streamlit, se publica desde GitHub en Streamlit Community Cloud y consulta la API de Groq "
+        "con una clave guardada como secreto."
+    )
+    st.markdown("#### Reporte en PDF")
+    st.markdown(
+        "El botón **Descargar reporte PDF** reúne el resumen, las gráficas, la propuesta generada y la "
+        "validación del modelo. Genera la propuesta antes de descargar para que quede incluida."
+    )
+    st.markdown("#### Alcance y limitaciones")
+    st.caption(
+        "La probabilidad sirve para comparar rangos, no para decidir políticas públicas sin validación. "
+        "La prueba no cubre las 44 ciudades sin dato de 2010 ni ciudades ajenas al catálogo, y los cambios "
+        "de delimitación pueden afectar las comparaciones históricas."
+    )
+
 
 def main():
     st.set_page_config(page_title="Población urbana | SUN 2020", page_icon="🏙️", layout="wide")
@@ -233,6 +306,10 @@ def main():
                 for anio, valor in zip(ANIOS, [42_000, 58_000, 76_000, 92_000])
             )
         st.markdown(f"[Catálogo CONAPO]({FUENTE}) · [Registro histórico]({FUENTE_HISTORICA})")
+        st.divider()
+        zona_descarga = st.container()
+        if st.button("ℹ️ Acerca de", width="stretch"):
+            acerca_de(resumen)
 
     ficha, evaluacion = st.tabs(["Análisis por ciudad", "Validación del modelo"])
     with ficha:
@@ -261,7 +338,22 @@ def main():
             else:
                 st.info("Se necesita la población de 2010 para estimar un rango.")
         if predicha is not None:
-            mostrar_recomendaciones(ciudad, lecturas, predicha, probabilidad)
+            enfoque, propuesta = mostrar_recomendaciones(ciudad, lecturas, predicha, probabilidad)
+            with zona_descarga:
+                pdf = generar_pdf(
+                    ciudad, observada, lecturas, predicha, probabilidad, modelo.classes_,
+                    probabilidades, enfoque, propuesta, resumen, catalogo,
+                )
+                nombre = "".join(c if c.isalnum() else "_" for c in ciudad).strip("_").lower()
+                st.download_button(
+                    "📄 Descargar reporte PDF", data=pdf, file_name=f"reporte_{nombre}.pdf",
+                    mime="application/pdf", type="primary", width="stretch",
+                )
+                st.caption(
+                    "Incluye resultados, gráficas, propuesta y validación."
+                    if propuesta else
+                    "Genera la propuesta con Groq antes de descargar para incluirla en el reporte."
+                )
 
     with evaluacion:
         mostrar_validacion(resumen, catalogo)
